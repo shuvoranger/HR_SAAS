@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "HR.SAS.Web": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "html/login.html",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:54872;http://localhost:54873"
+    }
+  }
+}

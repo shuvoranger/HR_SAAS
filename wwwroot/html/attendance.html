@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Management - HR SAAS</title>
+  <link rel="stylesheet" href="/css/site.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+    }
+    .header {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      padding: 20px 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 {
+      font-size: 24px;
+      font-weight: 600;
+    }
+    .nav-links {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+    .nav-link {
+      color: white;
+      text-decoration: none;
+      padding: 8px 15px;
+      border-radius: 6px;
+      transition: background 0.3s;
+    }
+    .nav-link:hover {
+      background: rgba(255,255,255,0.2);
+    }
+    .btn-logout {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 8px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.3s;
+    }
+    .btn-logout:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 22px;
+      border-bottom: 2px solid #4facfe;
+      padding-bottom: 10px;
+    }
+    .attendance-actions {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 15px 30px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s;
+      flex: 1;
+      min-width: 200px;
+    }
+    .btn-timein {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: white;
+    }
+    .btn-timein:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(17, 153, 142, 0.4);
+    }
+    .btn-timeout {
+      background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+      color: white;
+    }
+    .btn-timeout:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(235, 51, 73, 0.4);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .today-status {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .status-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .status-item:last-child {
+      border-bottom: none;
+    }
+    .status-label {
+      font-weight: 500;
+      color: #666;
+    }
+    .status-value {
+      color: #333;
+      font-weight: 600;
+    }
+    .status-badge {
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status-badge.present {
+      background: #d4edda;
+      color: #155724;
+    }
+    .status-badge.late {
+      background: #fff3cd;
+      color: #856404;
+    }
+    .status-badge.absent {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+    .tab {
+      padding: 12px 20px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #666;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.3s;
+    }
+    .tab.active {
+      color: #4facfe;
+      border-bottom-color: #4facfe;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 500;
+      font-size: 14px;
+    }
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+    .btn-submit {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(79, 172, 254, 0.4);
+    }
+    .attendance-list {
+      margin-top: 20px;
+    }
+    .attendance-item {
+      padding: 15px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #f8f9fa;
+    }
+    .attendance-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .attendance-date {
+      font-weight: 600;
+      color: #333;
+    }
+    .attendance-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      font-size: 14px;
+    }
+    .detail-item {
+      color: #666;
+    }
+    .detail-value {
+      font-weight: 600;
+      color: #333;
+    }
+    .alert {
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .alert.show {
+      display: block;
+    }
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .alert-info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-content">
+      <h1>HR SAAS - Attendance Management</h1>
+      <div class="nav-links">
+        <a href="/html/user-dashboard.html" class="nav-link">Dashboard</a>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="container">
+    <div id="alertMessage" class="alert"></div>
+    
+    <div class="card">
+      <h2>Today's Attendance</h2>
+      <div class="attendance-actions">
+        <button class="btn btn-timein" id="btnTimeIn" onclick="timeIn()">Check In</button>
+        <button class="btn btn-timeout" id="btnTimeOut" onclick="timeOut()">Check Out</button>
+      </div>
+      
+      <div class="today-status" id="todayStatus">
+        <div class="status-item">
+          <span class="status-label">Status:</span>
+          <span class="status-value" id="statusValue">-</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Time In:</span>
+          <span class="status-value" id="timeInValue">-</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Time Out:</span>
+          <span class="status-value" id="timeOutValue">-</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Total Hours:</span>
+          <span class="status-value" id="totalHoursValue">-</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Overtime:</span>
+          <span class="status-value" id="overtimeValue">-</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('history')">Attendance History</button>
+        <button class="tab" onclick="switchTab('correction')">Request Correction</button>
+        <button class="tab" onclick="switchTab('corrections')">My Corrections</button>
+      </div>
+      
+      <div id="historyTab" class="tab-content active">
+        <h2>Attendance History</h2>
+        <div class="attendance-list" id="attendanceHistory">
+          <p>Loading...</p>
+        </div>
+      </div>
+      
+      <div id="correctionTab" class="tab-content">
+        <h2>Request Attendance Correction</h2>
+        <form id="correctionForm" onsubmit="submitCorrection(event)">
+          <div class="form-group">
+            <label for="correctionDate">Date</label>
+            <input type="date" id="correctionDate" required />
+          </div>
+          <div class="form-group">
+            <label for="requestedTimeIn">Requested Time In</label>
+            <input type="datetime-local" id="requestedTimeIn" />
+          </div>
+          <div class="form-group">
+            <label for="requestedTimeOut">Requested Time Out</label>
+            <input type="datetime-local" id="requestedTimeOut" />
+          </div>
+          <div class="form-group">
+            <label for="correctionReason">Reason</label>
+            <textarea id="correctionReason" required placeholder="Please provide a reason for this correction request"></textarea>
+          </div>
+          <button type="submit" class="btn-submit">Submit Request</button>
+        </form>
+      </div>
+      
+      <div id="correctionsTab" class="tab-content">
+        <h2>My Correction Requests</h2>
+        <div class="attendance-list" id="correctionsList">
+          <p>Loading...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // Check if user is logged in
+    if (!sessionStorage.getItem('loggedIn')) {
+      window.location.href = '/html/login.html';
+    }
+    
+    const employeeId = sessionStorage.getItem('username') || 'user';
+    const employeeName = sessionStorage.getItem('username') || 'User';
+    let todayAttendance = null;
+    let config = null;
+    
+    // Load configuration and today's attendance
+    async function init() {
+      await loadConfiguration();
+      await loadTodayAttendance();
+      await loadAttendanceHistory();
+      await loadCorrections();
+    }
+    
+    async function loadConfiguration() {
+      try {
+        const response = await fetch('/api/attendance/config');
+        if (response.ok) {
+          config = await response.json();
+          updateUI();
+        }
+      } catch (error) {
+        console.error('Error loading configuration:', error);
+      }
+    }
+    
+    function updateUI() {
+      if (!config) return;
+      
+      if (!config.attendanceEnabled) {
+        document.getElementById('btnTimeIn').disabled = true;
+        document.getElementById('btnTimeOut').disabled = true;
+        showAlert('Attendance feature is currently disabled by administrator', 'info');
+      }
+    }
+    
+    async function loadTodayAttendance() {
+      try {
+        const today = new Date().toISOString().split('T')[0];
+        const response = await fetch(`/api/attendance?employeeId=${employeeId}&startDate=${today}&endDate=${today}`);
+        
+        if (response.ok) {
+          const attendances = await response.json();
+          todayAttendance = attendances.length > 0 ? attendances[0] : null;
+          updateTodayStatus();
+        }
+      } catch (error) {
+        console.error('Error loading today attendance:', error);
+      }
+    }
+    
+    function updateTodayStatus() {
+      const statusEl = document.getElementById('statusValue');
+      const timeInEl = document.getElementById('timeInValue');
+      const timeOutEl = document.getElementById('timeOutValue');
+      const totalHoursEl = document.getElementById('totalHoursValue');
+      const overtimeEl = document.getElementById('overtimeValue');
+      const btnTimeIn = document.getElementById('btnTimeIn');
+      const btnTimeOut = document.getElementById('btnTimeOut');
+      
+      if (todayAttendance) {
+        statusEl.textContent = todayAttendance.status;
+        statusEl.className = 'status-value status-badge ' + todayAttendance.status.toLowerCase();
+        
+        if (todayAttendance.timeIn) {
+          timeInEl.textContent = new Date(todayAttendance.timeIn).toLocaleTimeString();
+          btnTimeIn.disabled = true;
+        } else {
+          timeInEl.textContent = '-';
+          btnTimeIn.disabled = false;
+        }
+        
+        if (todayAttendance.timeOut) {
+          timeOutEl.textContent = new Date(todayAttendance.timeOut).toLocaleTimeString();
+          btnTimeOut.disabled = true;
+        } else {
+          timeOutEl.textContent = '-';
+          btnTimeOut.disabled = todayAttendance.timeIn ? false : true;
+        }
+        
+        if (todayAttendance.totalHours) {
+          const hours = Math.floor(todayAttendance.totalHours / 3600);
+          const minutes = Math.floor((todayAttendance.totalHours % 3600) / 60);
+          totalHoursEl.textContent = `${hours}h ${minutes}m`;
+        } else {
+          totalHoursEl.textContent = '-';
+        }
+        
+        if (todayAttendance.overtimeHours) {
+          const hours = Math.floor(todayAttendance.overtimeHours / 3600);
+          const minutes = Math.floor((todayAttendance.overtimeHours % 3600) / 60);
+          overtimeEl.textContent = `${hours}h ${minutes}m`;
+        } else {
+          overtimeEl.textContent = '-';
+        }
+      } else {
+        statusEl.textContent = 'Not checked in';
+        statusEl.className = 'status-value';
+        timeInEl.textContent = '-';
+        timeOutEl.textContent = '-';
+        totalHoursEl.textContent = '-';
+        overtimeEl.textContent = '-';
+        btnTimeIn.disabled = false;
+        btnTimeOut.disabled = true;
+      }
+    }
+    
+    async function timeIn() {
+      if (!config || !config.attendanceEnabled) {
+        showAlert('Attendance feature is disabled', 'error');
+        return;
+      }
+      
+      try {
+        const response = await fetch('/api/attendance/timein', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            employeeId: employeeId,
+            employeeName: employeeName
+          })
+        });
+        
+        if (response.ok) {
+          todayAttendance = await response.json();
+          updateTodayStatus();
+          showAlert('Checked in successfully!', 'success');
+          loadAttendanceHistory();
+        } else {
+          const error = await response.json();
+          showAlert(error.message || 'Failed to check in', 'error');
+        }
+      } catch (error) {
+        console.error('Error checking in:', error);
+        showAlert('Error checking in', 'error');
+      }
+    }
+    
+    async function timeOut() {
+      if (!config || !config.attendanceEnabled) {
+        showAlert('Attendance feature is disabled', 'error');
+        return;
+      }
+      
+      try {
+        const response = await fetch('/api/attendance/timeout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ employeeId: employeeId })
+        });
+        
+        if (response.ok) {
+          todayAttendance = await response.json();
+          updateTodayStatus();
+          showAlert('Checked out successfully!', 'success');
+          loadAttendanceHistory();
+        } else {
+          const error = await response.json();
+          showAlert(error.message || 'Failed to check out', 'error');
+        }
+      } catch (error) {
+        console.error('Error checking out:', error);
+        showAlert('Error checking out', 'error');
+      }
+    }
+    
+    async function loadAttendanceHistory() {
+      try {
+        const response = await fetch(`/api/attendance?employeeId=${employeeId}`);
+        
+        if (response.ok) {
+          const attendances = await response.json();
+          displayAttendanceHistory(attendances);
+        }
+      } catch (error) {
+        console.error('Error loading attendance history:', error);
+      }
+    }
+    
+    function displayAttendanceHistory(attendances) {
+      const container = document.getElementById('attendanceHistory');
+      
+      if (attendances.length === 0) {
+        container.innerHTML = '<p>No attendance records found</p>';
+        return;
+      }
+      
+      container.innerHTML = attendances.map(att => {
+        const date = new Date(att.date).toLocaleDateString();
+        const timeIn = att.timeIn ? new Date(att.timeIn).toLocaleTimeString() : '-';
+        const timeOut = att.timeOut ? new Date(att.timeOut).toLocaleTimeString() : '-';
+        const totalHours = att.totalHours ? 
+          `${Math.floor(att.totalHours / 3600)}h ${Math.floor((att.totalHours % 3600) / 60)}m` : '-';
+        const overtime = att.overtimeHours ? 
+          `${Math.floor(att.overtimeHours / 3600)}h ${Math.floor((att.overtimeHours % 3600) / 60)}m` : '-';
+        
+        return `
+          <div class="attendance-item">
+            <div class="attendance-item-header">
+              <span class="attendance-date">${date}</span>
+              <span class="status-badge ${att.status.toLowerCase()}">${att.status}</span>
+            </div>
+            <div class="attendance-details">
+              <div class="detail-item">Time In: <span class="detail-value">${timeIn}</span></div>
+              <div class="detail-item">Time Out: <span class="detail-value">${timeOut}</span></div>
+              <div class="detail-item">Total Hours: <span class="detail-value">${totalHours}</span></div>
+              <div class="detail-item">Overtime: <span class="detail-value">${overtime}</span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    async function submitCorrection(event) {
+      event.preventDefault();
+      
+      if (!config || !config.attendanceCorrectionEnabled) {
+        showAlert('Attendance correction feature is disabled', 'error');
+        return;
+      }
+      
+      const date = document.getElementById('correctionDate').value;
+      const requestedTimeIn = document.getElementById('requestedTimeIn').value;
+      const requestedTimeOut = document.getElementById('requestedTimeOut').value;
+      const reason = document.getElementById('correctionReason').value;
+      
+      // Find attendance ID for the date
+      const attendanceDate = new Date(date).toISOString().split('T')[0];
+      const response = await fetch(`/api/attendance?employeeId=${employeeId}&startDate=${attendanceDate}&endDate=${attendanceDate}`);
+      const attendances = await response.json();
+      const attendance = attendances.length > 0 ? attendances[0] : null;
+      
+      if (!attendance) {
+        showAlert('No attendance record found for the selected date', 'error');
+        return;
+      }
+      
+      try {
+        const correctionResponse = await fetch('/api/attendance/correction', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            attendanceId: attendance.id,
+            employeeId: employeeId,
+            date: date,
+            requestedTimeIn: requestedTimeIn ? new Date(requestedTimeIn).toISOString() : null,
+            requestedTimeOut: requestedTimeOut ? new Date(requestedTimeOut).toISOString() : null,
+            reason: reason
+          })
+        });
+        
+        if (correctionResponse.ok) {
+          showAlert('Correction request submitted successfully!', 'success');
+          document.getElementById('correctionForm').reset();
+          loadCorrections();
+        } else {
+          const error = await correctionResponse.json();
+          showAlert(error.message || 'Failed to submit correction request', 'error');
+        }
+      } catch (error) {
+        console.error('Error submitting correction:', error);
+        showAlert('Error submitting correction request', 'error');
+      }
+    }
+    
+    async function loadCorrections() {
+      try {
+        const response = await fetch(`/api/attendance/corrections?employeeId=${employeeId}`);
+        
+        if (response.ok) {
+          const corrections = await response.json();
+          displayCorrections(corrections);
+        }
+      } catch (error) {
+        console.error('Error loading corrections:', error);
+      }
+    }
+    
+    function displayCorrections(corrections) {
+      const container = document.getElementById('correctionsList');
+      
+      if (corrections.length === 0) {
+        container.innerHTML = '<p>No correction requests found</p>';
+        return;
+      }
+      
+      container.innerHTML = corrections.map(corr => {
+        const date = new Date(corr.date).toLocaleDateString();
+        const requestedTimeIn = corr.requestedTimeIn ? new Date(corr.requestedTimeIn).toLocaleString() : '-';
+        const requestedTimeOut = corr.requestedTimeOut ? new Date(corr.requestedTimeOut).toLocaleString() : '-';
+        const statusClass = corr.status.toLowerCase();
+        
+        return `
+          <div class="attendance-item">
+            <div class="attendance-item-header">
+              <span class="attendance-date">${date}</span>
+              <span class="status-badge ${statusClass}">${corr.status}</span>
+            </div>
+            <div class="attendance-details">
+              <div class="detail-item">Requested Time In: <span class="detail-value">${requestedTimeIn}</span></div>
+              <div class="detail-item">Requested Time Out: <span class="detail-value">${requestedTimeOut}</span></div>
+              <div class="detail-item">Reason: <span class="detail-value">${corr.reason}</span></div>
+              ${corr.rejectionReason ? `<div class="detail-item">Rejection Reason: <span class="detail-value">${corr.rejectionReason}</span></div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    function switchTab(tabName) {
+      // Update tab buttons
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      // Update tab content
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      document.getElementById(tabName + 'Tab').classList.add('active');
+      
+      // Load data if needed
+      if (tabName === 'corrections') {
+        loadCorrections();
+      }
+    }
+    
+    function showAlert(message, type) {
+      const alertDiv = document.getElementById('alertMessage');
+      alertDiv.textContent = message;
+      alertDiv.className = `alert alert-${type} show`;
+      
+      setTimeout(() => {
+        alertDiv.classList.remove('show');
+      }, 5000);
+    }
+    
+    function logout() {
+      sessionStorage.clear();
+      window.location.href = '/html/login.html';
+    }
+    
+    // Initialize on page load
+    init();
+  </script>
+</body>
+</html>

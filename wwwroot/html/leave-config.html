@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave Configuration - HR SAAS</title>
+  <link rel="stylesheet" href="/css/site.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 {
+      font-size: 24px;
+      font-weight: 600;
+    }
+    .nav-links {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+    .nav-link {
+      color: white;
+      text-decoration: none;
+      padding: 8px 15px;
+      border-radius: 6px;
+      transition: background 0.3s;
+    }
+    .nav-link:hover {
+      background: rgba(255,255,255,0.2);
+    }
+    .btn-logout {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 8px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.3s;
+    }
+    .btn-logout:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    .container {
+      display: flex;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0;
+      min-height: calc(100vh - 80px);
+    }
+    .sidebar {
+      width: 280px;
+      background: white;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+      padding: 20px 0;
+      position: sticky;
+      top: 0;
+      height: calc(100vh - 80px);
+      overflow-y: auto;
+    }
+    .sidebar-section {
+      margin-bottom: 15px;
+    }
+    .sidebar-section h3 {
+      color: #667eea;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 10px 20px;
+      margin-bottom: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      transition: background 0.2s;
+    }
+    .sidebar-section h3:hover {
+      background: #f8f9fa;
+    }
+    .sidebar-section h3 .collapse-icon {
+      font-size: 12px;
+      transition: transform 0.3s;
+      display: inline-block;
+    }
+    .sidebar-section.collapsed h3 .collapse-icon {
+      transform: rotate(-90deg);
+    }
+    .sidebar-section .nav-items-container {
+      overflow: hidden;
+      transition: max-height 0.3s ease-out, opacity 0.3s;
+      max-height: 1000px;
+      opacity: 1;
+    }
+    .sidebar-section.collapsed .nav-items-container {
+      max-height: 0;
+      opacity: 0;
+    }
+    .sidebar-section.no-collapse h3 {
+      cursor: default;
+    }
+    .sidebar-section.no-collapse h3:hover {
+      background: transparent;
+    }
+    .sidebar-section.no-collapse .collapse-icon {
+      display: none;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #333;
+      text-decoration: none;
+      transition: all 0.3s;
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover {
+      background: #f8f9fa;
+      border-left-color: #667eea;
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(102, 126, 234, 0.1) 0%, transparent 100%);
+      border-left-color: #667eea;
+      color: #667eea;
+      font-weight: 600;
+    }
+    .nav-item-icon {
+      width: 24px;
+      height: 24px;
+      margin-right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .main-content {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      }
+      .main-content {
+        padding: 20px;
+      }
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #e0e0e0;
+      flex-wrap: wrap;
+    }
+    .tab {
+      padding: 12px 20px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #666;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.3s;
+    }
+    .tab.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      color: #333;
+      margin-bottom: 25px;
+      font-size: 22px;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 500;
+      font-size: 14px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .checkbox-group input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+    .checkbox-group label {
+      margin: 0;
+      cursor: pointer;
+    }
+    .help-text {
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+    }
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+    .btn-secondary:hover {
+      background: #5a6268;
+    }
+    .btn-danger {
+      background: #dc3545;
+      color: white;
+    }
+    .btn-danger:hover {
+      background: #c82333;
+    }
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    .table-container {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    th {
+      background: #f8f9fa;
+      font-weight: 600;
+      color: #333;
+    }
+    tr:hover {
+      background: #f8f9fa;
+    }
+    .badge {
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-active {
+      background: #d4edda;
+      color: #155724;
+    }
+    .badge-inactive {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    .alert {
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .alert.show {
+      display: block;
+    }
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .section-divider {
+      margin: 30px 0;
+      border-top: 1px solid #e0e0e0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+    }
+    .modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      max-width: 700px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .modal-header h3 {
+      margin: 0;
+      color: #333;
+    }
+    .close {
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #999;
+    }
+    .close:hover {
+      color: #333;
+    }
+    @media (max-width: 768px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-content">
+      <h1>HR SAAS - Leave Configuration</h1>
+      <div class="nav-links">
+        <a href="/html/admin-dashboard.html" class="nav-link">Dashboard</a>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="container">
+    <!-- Left Navigation Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-section no-collapse">
+        <h3>
+          <span>Dashboard</span>
+        </h3>
+        <div class="nav-items-container">
+          <a href="/html/admin-dashboard.html" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">📊</div>
+            <span>Dashboard</span>
+          </a>
+        </div>
+      </div>
+      
+      <div class="sidebar-section">
+        <h3 onclick="toggleSection(this)">
+          <span>Module Configuration</span>
+          <span class="collapse-icon">▼</span>
+        </h3>
+        <div class="nav-items-container">
+          <a href="/html/user-management.html" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">👥</div>
+            <span>User</span>
+          </a>
+          <a href="/html/attendance-config.html" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">⏰</div>
+            <span>Attendance</span>
+          </a>
+          <a href="/html/leave-config.html" class="nav-item active" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">📋</div>
+            <span>Leave</span>
+          </a>
+          <a href="#" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">🎯</div>
+            <span>KPI</span>
+          </a>
+          <a href="#" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">💰</div>
+            <span>Payroll</span>
+          </a>
+          <a href="#" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">📊</div>
+            <span>Reports & Analytics</span>
+          </a>
+        </div>
+      </div>
+      
+      <div class="sidebar-section">
+        <h3 onclick="toggleSection(this)">
+          <span>System Configuration</span>
+          <span class="collapse-icon">▼</span>
+        </h3>
+        <div class="nav-items-container">
+          <a href="#" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">🔒</div>
+            <span>Security Settings</span>
+          </a>
+          <a href="#" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">🌐</div>
+            <span>System Settings</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Main Content Area -->
+    <div class="main-content">
+      <div id="alertMessage" class="alert"></div>
+      
+      <div class="card">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('types')">Leave Types</button>
+        <button class="tab" onclick="switchTab('policies')">Leave Policies</button>
+        <button class="tab" onclick="switchTab('workflows')">Approval Workflows</button>
+        <button class="tab" onclick="switchTab('holidays')">Holiday Configuration</button>
+      </div>
+      
+      <!-- Leave Types Tab -->
+      <div id="typesTab" class="tab-content active">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h2 style="margin: 0;">Leave Types by Region</h2>
+          <div>
+            <select id="regionFilter" onchange="filterByRegion()" style="margin-right: 10px; padding: 8px;">
+              <option value="">All Regions</option>
+              <option value="Bangladesh">Bangladesh</option>
+              <option value="Bhutan">Bhutan</option>
+              <option value="Germany">Germany</option>
+              <option value="Switzerland">Switzerland</option>
+            </select>
+            <button class="btn btn-primary" onclick="openLeaveTypeModal()">+ Add Leave Type</button>
+          </div>
+        </div>
+        
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Region</th>
+                <th>Max Days/Year</th>
+                <th>Paid</th>
+                <th>Carry Forward</th>
+                <th>Requires Approval</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leaveTypesTableBody">
+              <tr><td colspan="8">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Leave Policies Tab -->
+      <div id="policiesTab" class="tab-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h2 style="margin: 0;">Leave Policies by Region</h2>
+          <div>
+            <select id="policyRegionFilter" onchange="filterPoliciesByRegion()" style="margin-right: 10px; padding: 8px;">
+              <option value="">All Regions</option>
+              <option value="Bangladesh">Bangladesh</option>
+              <option value="Bhutan">Bhutan</option>
+              <option value="Germany">Germany</option>
+              <option value="Switzerland">Switzerland</option>
+            </select>
+            <button class="btn btn-primary" onclick="openPolicyModal()">+ Add Policy</button>
+          </div>
+        </div>
+        
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Policy Name</th>
+                <th>Region</th>
+                <th>Accrual Rate</th>
+                <th>Accrual Frequency</th>
+                <th>Max Accrual</th>
+                <th>Probation Period</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="policiesTableBody">
+              <tr><td colspan="7">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Approval Workflows Tab -->
+      <div id="workflowsTab" class="tab-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h2 style="margin: 0;">Approval Workflows</h2>
+          <button class="btn btn-primary" onclick="openWorkflowModal()">+ Add Workflow</button>
+        </div>
+        
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Leave Type</th>
+                <th>Region</th>
+                <th>Days Range</th>
+                <th>Approval Level</th>
+                <th>Approver Roles</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="workflowsTableBody">
+              <tr><td colspan="7">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Holiday Configuration Tab -->
+      <div id="holidaysTab" class="tab-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h2 style="margin: 0;">Holiday Configuration by Region</h2>
+          <div>
+            <select id="holidayRegionFilter" onchange="filterHolidaysByRegion()" style="margin-right: 10px; padding: 8px;">
+              <option value="">All Regions</option>
+              <option value="Bangladesh">Bangladesh</option>
+              <option value="Bhutan">Bhutan</option>
+              <option value="Germany">Germany</option>
+              <option value="Switzerland">Switzerland</option>
+            </select>
+            <select id="holidayYearFilter" onchange="filterHolidaysByYear()" style="margin-right: 10px; padding: 8px;">
+              <option value="">All Years</option>
+            </select>
+            <button class="btn btn-primary" onclick="openHolidayModal()">+ Add Holiday</button>
+          </div>
+        </div>
+        
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Holiday Name</th>
+                <th>Date</th>
+                <th>Region</th>
+                <th>Recurring</th>
+                <th>Public Holiday</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="holidaysTableBody">
+              <tr><td colspan="7">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Leave Type Modal -->
+  <div id="leaveTypeModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="leaveTypeModalTitle">Add Leave Type</h3>
+        <span class="close" onclick="closeLeaveTypeModal()">&times;</span>
+      </div>
+      <form id="leaveTypeForm" onsubmit="saveLeaveType(event)">
+        <div class="form-group">
+          <label for="leaveTypeName">Leave Type Name *</label>
+          <input type="text" id="leaveTypeName" required />
+        </div>
+        <div class="form-group">
+          <label for="leaveTypeDescription">Description</label>
+          <textarea id="leaveTypeDescription"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="leaveTypeRegion">Region *</label>
+            <select id="leaveTypeRegion" required>
+              <option value="Bangladesh">Bangladesh</option>
+              <option value="Bhutan">Bhutan</option>
+              <option value="Germany">Germany</option>
+              <option value="Switzerland">Switzerland</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="maxDaysPerYear">Max Days Per Year</label>
+            <input type="number" id="maxDaysPerYear" min="0" value="0" />
+            <div class="help-text">0 means unlimited</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="isPaid" checked />
+            <label for="isPaid">Paid Leave</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="requiresApproval" checked />
+            <label for="requiresApproval">Requires Approval</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="canCarryForward" />
+            <label for="canCarryForward">Can Carry Forward</label>
+          </div>
+        </div>
+        <div class="form-group" id="carryForwardGroup" style="display: none;">
+          <label for="maxCarryForwardDays">Max Carry Forward Days</label>
+          <input type="number" id="maxCarryForwardDays" min="0" />
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <button type="button" class="btn btn-secondary" onclick="closeLeaveTypeModal()">Cancel</button>
+        </div>
+        <input type="hidden" id="leaveTypeId" />
+      </form>
+    </div>
+  </div>
+  
+  <!-- Holiday Modal -->
+  <div id="holidayModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="holidayModalTitle">Add Holiday</h3>
+        <span class="close" onclick="closeHolidayModal()">&times;</span>
+      </div>
+      <form id="holidayForm" onsubmit="saveHoliday(event)">
+        <div class="form-group">
+          <label for="holidayName">Holiday Name *</label>
+          <input type="text" id="holidayName" required />
+        </div>
+        <div class="form-group">
+          <label for="holidayDescription">Description</label>
+          <textarea id="holidayDescription"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="holidayRegion">Region *</label>
+            <select id="holidayRegion" required>
+              <option value="Bangladesh">Bangladesh</option>
+              <option value="Bhutan">Bhutan</option>
+              <option value="Germany">Germany</option>
+              <option value="Switzerland">Switzerland</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="holidayDate">Date *</label>
+            <input type="date" id="holidayDate" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="isRecurring" />
+            <label for="isRecurring">Recurring (applies every year)</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="isPublicHoliday" checked />
+            <label for="isPublicHoliday">Public Holiday</label>
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <button type="button" class="btn btn-secondary" onclick="closeHolidayModal()">Cancel</button>
+        </div>
+        <input type="hidden" id="holidayId" />
+      </form>
+    </div>
+  </div>
+  
+  <!-- Policy Modal -->
+  <div id="policyModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="policyModalTitle">Add Leave Policy</h3>
+        <span class="close" onclick="closePolicyModal()">&times;</span>
+      </div>
+      <form id="policyForm" onsubmit="savePolicy(event)">
+        <div class="form-group">
+          <label for="policyName">Policy Name *</label>
+          <input type="text" id="policyName" required />
+        </div>
+        <div class="form-group">
+          <label for="policyDescription">Description</label>
+          <textarea id="policyDescription"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="policyRegion">Region *</label>
+          <select id="policyRegion" required>
+            <option value="Bangladesh">Bangladesh</option>
+            <option value="Bhutan">Bhutan</option>
+            <option value="Germany">Germany</option>
+            <option value="Switzerland">Switzerland</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="accrualRate">Accrual Rate (days per period) *</label>
+            <input type="number" id="accrualRate" step="0.01" min="0" value="1.25" required />
+          </div>
+          <div class="form-group">
+            <label for="accrualFrequency">Accrual Frequency *</label>
+            <select id="accrualFrequency" required>
+              <option value="1">Monthly</option>
+              <option value="2">Quarterly</option>
+              <option value="3">Yearly</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="maxAccrualDays">Max Accrual Days</label>
+            <input type="number" id="maxAccrualDays" min="0" value="15" />
+          </div>
+          <div class="form-group">
+            <label for="probationPeriodDays">Probation Period (days)</label>
+            <input type="number" id="probationPeriodDays" min="0" value="90" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="minDaysAdvanceNotice">Min Days Advance Notice</label>
+            <input type="number" id="minDaysAdvanceNotice" min="0" value="1" />
+          </div>
+          <div class="form-group">
+            <label for="maxConsecutiveDays">Max Consecutive Days</label>
+            <input type="number" id="maxConsecutiveDays" min="0" value="30" />
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="allowNegativeBalance" />
+            <label for="allowNegativeBalance">Allow Negative Balance</label>
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <button type="button" class="btn btn-secondary" onclick="closePolicyModal()">Cancel</button>
+        </div>
+        <input type="hidden" id="policyId" />
+      </form>
+    </div>
+  </div>
+  
+  <script>
+    // Check if user is logged in and is admin
+    if (!sessionStorage.getItem('loggedIn') || sessionStorage.getItem('role') !== 'admin') {
+      window.location.href = '/html/login.html';
+    }
+    
+    let leaveTypes = [];
+    let policies = [];
+    let workflows = [];
+    let holidays = [];
+    let roles = [];
+    let editingLeaveTypeId = null;
+    let editingPolicyId = null;
+    let editingHolidayId = null;
+    let currentRegion = '';
+    let currentHolidayRegion = '';
+    let currentHolidayYear = new Date().getFullYear();
+    
+    // Load data on page load
+    async function init() {
+      await loadRoles();
+      await loadLeaveTypes();
+      await loadPolicies();
+      await loadWorkflows();
+      await loadHolidays();
+      populateYearFilter();
+    }
+    
+    function populateYearFilter() {
+      const select = document.getElementById('holidayYearFilter');
+      const currentYear = new Date().getFullYear();
+      for (let i = currentYear - 2; i <= currentYear + 2; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = i;
+        if (i === currentYear) option.selected = true;
+        select.appendChild(option);
+      }
+    }
+    
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      document.getElementById(tabName + 'Tab').classList.add('active');
+      
+      if (tabName === 'holidays') {
+        loadHolidays();
+      }
+    }
+    
+    async function loadRoles() {
+      try {
+        const response = await fetch('/api/users/roles');
+        if (response.ok) {
+          roles = await response.json();
+        }
+      } catch (error) {
+        console.error('Error loading roles:', error);
+      }
+    }
+    
+    async function loadLeaveTypes() {
+      try {
+        const url = '/api/leave/config/types' + (currentRegion ? '?region=' + encodeURIComponent(currentRegion) : '');
+        const response = await fetch(url);
+        if (response.ok) {
+          leaveTypes = await response.json();
+          displayLeaveTypes();
+        } else {
+          console.error('Failed to load leave types:', response.status);
+          showAlert('Failed to load leave types', 'error');
+        }
+      } catch (error) {
+        console.error('Error loading leave types:', error);
+        showAlert('Error loading leave types', 'error');
+      }
+    }
+    
+    function filterByRegion() {
+      currentRegion = document.getElementById('regionFilter').value;
+      loadLeaveTypes();
+    }
+    
+    function displayLeaveTypes() {
+      const tbody = document.getElementById('leaveTypesTableBody');
+      if (leaveTypes.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8">No leave types found</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = leaveTypes.map(type => `
+        <tr>
+          <td><strong>${type.name}</strong></td>
+          <td>${type.region}</td>
+          <td>${type.maxDaysPerYear === 0 ? 'Unlimited' : type.maxDaysPerYear}</td>
+          <td>${type.isPaid ? 'Yes' : 'No'}</td>
+          <td>${type.canCarryForward ? (type.maxCarryForwardDays ? type.maxCarryForwardDays + ' days' : 'Yes') : 'No'}</td>
+          <td>${type.requiresApproval ? 'Yes' : 'No'}</td>
+          <td><span class="badge ${type.isActive ? 'badge-active' : 'badge-inactive'}">${type.isActive ? 'Active' : 'Inactive'}</span></td>
+          <td>
+            <button class="btn btn-primary btn-small" onclick="editLeaveType('${type.id}')">Edit</button>
+            <button class="btn btn-danger btn-small" onclick="deleteLeaveType('${type.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+    
+    function openLeaveTypeModal(typeId = null) {
+      editingLeaveTypeId = typeId;
+      document.getElementById('leaveTypeModalTitle').textContent = typeId ? 'Edit Leave Type' : 'Add Leave Type';
+      document.getElementById('leaveTypeForm').reset();
+      document.getElementById('leaveTypeId').value = '';
+      document.getElementById('canCarryForward').addEventListener('change', function() {
+        document.getElementById('carryForwardGroup').style.display = this.checked ? 'block' : 'none';
+      });
+      
+      if (typeId) {
+        const type = leaveTypes.find(t => t.id === typeId);
+        if (type) {
+          document.getElementById('leaveTypeName').value = type.name;
+          document.getElementById('leaveTypeDescription').value = type.description || '';
+          document.getElementById('leaveTypeRegion').value = type.region;
+          document.getElementById('maxDaysPerYear').value = type.maxDaysPerYear;
+          document.getElementById('isPaid').checked = type.isPaid;
+          document.getElementById('requiresApproval').checked = type.requiresApproval;
+          document.getElementById('canCarryForward').checked = type.canCarryForward;
+          document.getElementById('maxCarryForwardDays').value = type.maxCarryForwardDays || '';
+          document.getElementById('leaveTypeId').value = typeId;
+          document.getElementById('carryForwardGroup').style.display = type.canCarryForward ? 'block' : 'none';
+        }
+      }
+      
+      document.getElementById('leaveTypeModal').classList.add('show');
+    }
+    
+    function closeLeaveTypeModal() {
+      document.getElementById('leaveTypeModal').classList.remove('show');
+      editingLeaveTypeId = null;
+    }
+    
+    async function saveLeaveType(event) {
+      event.preventDefault();
+      
+      const typeId = document.getElementById('leaveTypeId').value;
+      const typeData = {
+        name: document.getElementById('leaveTypeName').value,
+        description: document.getElementById('leaveTypeDescription').value,
+        region: document.getElementById('leaveTypeRegion').value,
+        maxDaysPerYear: parseInt(document.getElementById('maxDaysPerYear').value) || 0,
+        isPaid: document.getElementById('isPaid').checked,
+        requiresApproval: document.getElementById('requiresApproval').checked,
+        canCarryForward: document.getElementById('canCarryForward').checked,
+        maxCarryForwardDays: document.getElementById('canCarryForward').checked ? 
+          (parseInt(document.getElementById('maxCarryForwardDays').value) || null) : null,
+        isActive: true
+      };
+      
+      try {
+        const url = typeId ? `/api/leave/types/${typeId}` : '/api/leave/types';
+        const method = typeId ? 'PUT' : 'POST';
+        
+        const response = await fetch(url, {
+          method: method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(typeData)
+        });
+        
+        if (response.ok) {
+          showAlert(typeId ? 'Leave type updated successfully' : 'Leave type created successfully', 'success');
+          closeLeaveTypeModal();
+          await loadLeaveTypes();
+        } else {
+          const error = await response.json();
+          showAlert(error.message || 'Failed to save leave type', 'error');
+        }
+      } catch (error) {
+        console.error('Error saving leave type:', error);
+        showAlert('Error saving leave type', 'error');
+      }
+    }
+    
+    function editLeaveType(id) {
+      openLeaveTypeModal(id);
+    }
+    
+    async function deleteLeaveType(id) {
+      if (!confirm('Are you sure you want to delete this leave type?')) return;
+      
+      try {
+        const response = await fetch(`/api/leave/types/${id}`, {
+          method: 'DELETE'
+        });
+        
+        if (response.ok || response.status === 204) {
+          showAlert('Leave type deleted successfully', 'success');
+          await loadLeaveTypes();
+        } else {
+          const error = await response.json();
+          showAlert(error.message || 'Failed to delete leave type', 'error');
+        }
+      } catch (error) {
+        console.error('Error deleting leave type:', error);
+        showAlert('Error deleting leave type', 'error');
+      }
+    }
+    
+    async function loadPolicies() {
+      try {
+        const url = '/api/leave/config/policies' + (currentRegion ? '?region=' + encodeURIComponent(currentRegion) : '');
+        const response = await fetch(url);
+        if (response.ok) {
+          policies = await response.json();
+          displayPolicies();
+        } else {
+          console.error('Failed to load policies:', response.status);
+          showAlert('Failed to load policies', 'error');
+        }
+      } catch (error) {
+        console.error('Error loading policies:', error);
+        showAlert('Error loading policies', 'error');
+      }
+    }
+    
+    function filterPoliciesByRegion() {
+      currentRegion = document.getElementById('policyRegionFilter').value;
+      loadPolicies();
+    }
+    
+    function displayPolicies() {
+      const tbody = document.getElementById('policiesTableBody');
+      if (policies.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7">No policies found</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = policies.map(policy => {
+        const frequency = policy.accrualFrequency === 1 ? 'Monthly' : policy.accrualFrequency === 2 ? 'Quarterly' : 'Yearly';
+        return `
+          <tr>
+            <td><strong>${policy.policyName}</strong></td>
+            <td>${policy.region}</td>
+            <td>${policy.accrualRate} days</td>
+            <td>${frequency}</td>
+            <td>${policy.maxAccrualDays} days</td>
+            <td>${policy.probationPeriodDays} days</td>
+            <td>
+              <button class="btn btn-primary btn-small" onclick="editPolicy('${policy.id}')">Edit</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+    
+    function openPolicyModal(policyId = null) {
+      editingPolicyId = policyId;
+      document.getElementById('policyModalTitle').textContent = policyId ? 'Edit Leave Policy' : 'Add Leave Policy';
+      document.getElementById('policyForm').reset();
+      document.getElementById('policyId').value = '';
+      
+      if (policyId) {
+        const policy = policies.find(p => p.id === policyId);
+        if (policy) {
+          document.getElementById('policyName').value = policy.policyName;
+          document.getElementById('policyDescription').value = policy.description || '';
+          document.getElementById('policyRegion').value = policy.region;
+          document.getElementById('accrualRate').value = policy.accrualRate;
+          document.getElementById('accrualFrequency').value = policy.accrualFrequency;
+          document.getElementById('maxAccrualDays').value = policy.maxAccrualDays;
+          document.getElementById('probationPeriodDays').value = policy.probationPeriodDays;
+          document.getElementById('minDaysAdvanceNotice').value = policy.minDaysAdvanceNotice;
+          document.getElementById('maxConsecutiveDays').value = policy.maxConsecutiveDays;
+          document.getElementById('allowNegativeBalance').checked = policy.allowNegativeBalance;
+          document.getElementById('policyId').value = policyId;
+        }
+      }
+      
+      document.getElementById('policyModal').classList.add('show');
+    }
+    
+    function closePolicyModal() {
+      document.getElementById('policyModal').classList.remove('show');
+      editingPolicyId = null;
+    }
+    
+    async function savePolicy(event) {
+      event.preventDefault();
+      
+      const policyId = document.getElementById('policyId').value;
+      const policyData = {
+        policyName: document.getElementById('policyName').value,
+        description: document.getElementById('policyDescription').value,
+        region: document.getElementById('policyRegion').value,
+        accrualRate: parseFloat(document.getElementById('accrualRate').value),
+        accrualFrequency: parseInt(document.getElementById('accrualFrequency').value),
+        maxAccrualDays: parseInt(document.getElementById('maxAccrualDays').value),
+        probationPeriodDays: parseInt(document.getElementById('probationPeriodDays').value),
+        minDaysAdvanceNotice: parseInt(document.getElementById('minDaysAdvanceNotice').value),
+        maxConsecutiveDays: parseInt(document.getElementById('maxConsecutiveDays').value),
+        allowNegativeBalance: document.getElementById('allowNegativeBalance').checked,
+        updatedBy: sessionStorage.getItem('username') || 'admin'
+      };
+      
+      try {
+        const url = policyId ? `/api/leave/policies/${policyId}` : '/api/leave/policies';
+        const method = policyId ? 'PUT' : 'POST';
+        
+        const response = await fetch(url, {
+          method: method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(policyData)
+        });
+        
+        if (response.ok) {
+          showAlert(policyId ? 'Policy updated successfully' : 'Policy created successfully', 'success');
+          closePolicyModal();
+          await loadPolicies();
+        } else {
+          const error = await response.json();
+          showAlert(error.message || 'Failed to save policy', 'error');
+        }
+      } catch (error) {
+        console.error('Error saving policy:', error);
+        showAlert('Error saving policy', 'error');
+      }
+    }
+    
+    function editPolicy(id) {
+      openPolicyModal(id);
+    }
+    
+    async function loadWorkflows() {
+      try {
+        const response = await fetch('/api/leave/config/workflows');
+        if (response.ok) {
+          workflows = await response.json();
+          displayWorkflows();
+        } else {
+          console.error('Failed to load workflows:', response.status);
+          const tbody = document.getElementById('workflowsTableBody');
+          tbody.innerHTML = '<tr><td colspan="7">No workflows found</td></tr>';
+        }
+      } catch (error) {
+        console.error('Error loading workflows:', error);
+        showAlert('Error loading workflows', 'error');
+        const tbody = document.getElementById('workflowsTableBody');
+        tbody.innerHTML = '<tr><td colspan="7">Error loading workflows</td></tr>';
+      }
+    }
+    
+    function displayWorkflows() {
+      const tbody = document.getElementById('workflowsTableBody');
+      if (!workflows || workflows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7">No workflows found. Click "Add Workflow" to create one.</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = workflows.map(workflow => {
+        const maxDaysDisplay = workflow.maxDays >= 2147483647 || workflow.maxDays === null ? '∞' : workflow.maxDays;
+        const approverRoles = workflow.approverRoleNames && workflow.approverRoleNames.length > 0 
+          ? workflow.approverRoleNames.join(', ') 
+          : 'None';
+        return `
+          <tr>
+            <td><strong>${workflow.leaveTypeName || 'N/A'}</strong></td>
+            <td>${workflow.region || 'N/A'}</td>
+            <td>${workflow.minDays || 0} - ${maxDaysDisplay} days</td>
+            <td>${workflow.approvalLevel || 'Single'}</td>
+            <td>${approverRoles}</td>
+            <td><span class="badge ${workflow.isActive ? 'badge-active' : 'badge-inactive'}">${workflow.isActive ? 'Active' : 'Inactive'}</span></td>
+            <td>
+              <button class="btn btn-primary btn-small" onclick="editWorkflow('${workflow.id}')">Edit</button>
+              <button class="btn btn-danger btn-small" onclick="deleteWorkflow('${workflow.id}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+    
+    function openWorkflowModal(workflowId = null) {
+      // Implementation for workflow modal
+      showAlert('Workflow configuration coming soon', 'info');
+    }
+    
+    function editWorkflow(id) {
+      openWorkflowModal(id);
+    }
+    
+    async function deleteWorkflow(id) {
+      if (!confirm('Are you sure you want to delete this workflow?')) return;
+      
+      try {
+        const response = await fetch(`/api/leave/config/workflows/${id}`, {
+          method: 'DELETE'
+        });
+        
+        if (response.ok || response.status === 204) {
+          showAlert('Workflow deleted successfully', 'success');
+          await loadWorkflows();
+        } else {
+          showAlert('Failed to delete workflow', 'error');
+        }
+      } catch (error) {
+        console.error('Error deleting workflow:', error);
+        showAlert('Error deleting workflow', 'error');
+      }
+    }
+    
+    // Holiday Management
+    async function loadHolidays() {
+      try {
+        let url = '/api/holidays';
+        const params = [];
+        if (currentHolidayRegion) params.push('region=' + encodeURIComponent(currentHolidayRegion));
+        if (currentHolidayYear) params.push('year=' + currentHolidayYear);
+        if (params.length > 0) url += '?' + params.join('&');
+        
+        const response = await fetch(url);
+        if (response.ok) {
+          holidays = await response.json();
+          displayHolidays();
+        } else {
+          console.error('Failed to load holidays:', response.status);
+          showAlert('Failed to load holidays', 'error');
+        }
+      } catch (error) {
+        console.error('Error loading holidays:', error);
+        showAlert('Error loading holidays', 'error');
+      }
+    }
+    
+    function filterHolidaysByRegion() {
+      currentHolidayRegion = document.getElementById('holidayRegionFilter').value;
+      loadHolidays();
+    }
+    
+    function filterHolidaysByYear() {
+      const year = document.getElementById('holidayYearFilter').value;
+      currentHolidayYear = year ? parseInt(year) : null;
+      loadHolidays();
+    }
+    
+    function displayHolidays() {
+      const tbody = document.getElementById('holidaysTableBody');
+      if (holidays.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7">No holidays found</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = holidays.map(holiday => {
+        const date = new Date(holiday.date);
+        return `
+          <tr>
+            <td><strong>${holiday.name}</strong></td>
+            <td>${date.toLocaleDateString()}</td>
+            <td>${holiday.region}</td>
+            <td>${holiday.isRecurring ? 'Yes' : 'No'}</td>
+            <td>${holiday.isPublicHoliday ? 'Yes' : 'No'}</td>
+            <td><span class="badge ${holiday.isActive ? 'badge-active' : 'badge-inactive'}">${holiday.isActive ? 'Active' : 'Inactive'}</span></td>
+            <td>
+              <button class="btn btn-primary btn-small" onclick="editHoliday('${holiday.id}')">Edit</button>
+              <button class="btn btn-danger btn-small" onclick="deleteHoliday('${holiday.id}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+    
+    function openHolidayModal(holidayId = null) {
+      editingHolidayId = holidayId;
+      document.getElementById('holidayModalTitle').textContent = holidayId ? 'Edit Holiday' : 'Add Holiday';
+      document.getElementById('holidayForm').reset();
+      document.getElementById('holidayId').value = '';
+      document.getElementById('isPublicHoliday').checked = true;
+      
+      if (holidayId) {
+        const holiday = holidays.find(h => h.id === holidayId);
+        if (holiday) {
+          document.getElementById('holidayName').value = holiday.name;
+          document.getElementById('holidayDescription').value = holiday.description || '';
+          document.getElementById('holidayRegion').value = holiday.region;
+          const date = new Date(holiday.date);
+          document.getElementById('holidayDate').value = date.toISOString().split('T')[0];
+          document.getElementById('isRecurring').checked = holiday.isRecurring;
+          document.getElementById('isPublicHoliday').checked = holiday.isPublicHoliday;
+          document.getElementById('holidayId').value = holidayId;
+        }
+      }
+      
+      document.getElementById('holidayModal').classList.add('show');
+    }
+    
+    function closeHolidayModal() {
+      document.getElementById('holidayModal').classList.remove('show');
+      editingHolidayId = null;
+    }
+    
+    async function saveHoliday(event) {
+      event.preventDefault();
+      
+      const holidayId = document.getElementById('holidayId').value;
+      const holidayData = {
+        name: document.getElementById('holidayName').value,
+        description: document.getElementById('holidayDescription').value,
+        region: document.getElementById('holidayRegion').value,
+        date: document.getElementById('holidayDate').value,
+        isRecurring: document.getElementById('isRecurring').checked,
+        isPublicHoliday: document.getElementById('isPublicHoliday').checked,
+        isActive: true,
+        createdBy: sessionStorage.getItem('username') || 'admin'
+      };
+      
+      try {
+        const url = holidayId ? `/api/holidays/${holidayId}` : '/api/holidays';
+        const method = holidayId ? 'PUT' : 'POST';
+        
+        const response = await fetch(url, {
+          method: method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(holidayData)
+        });
+        
+        if (response.ok) {
+          showAlert(holidayId ? 'Holiday updated successfully' : 'Holiday created successfully', 'success');
+          closeHolidayModal();
+          await loadHolidays();
+        } else {
+          const error = await response.json();
+          showAlert(error.message || 'Failed to save holiday', 'error');
+        }
+      } catch (error) {
+        console.error('Error saving holiday:', error);
+        showAlert('Error saving holiday', 'error');
+      }
+    }
+    
+    function editHoliday(id) {
+      openHolidayModal(id);
+    }
+    
+    async function deleteHoliday(id) {
+      if (!confirm('Are you sure you want to delete this holiday?')) return;
+      
+      try {
+        const response = await fetch(`/api/holidays/${id}`, {
+          method: 'DELETE'
+        });
+        
+        if (response.ok || response.status === 204) {
+          showAlert('Holiday deleted successfully', 'success');
+          await loadHolidays();
+        } else {
+          showAlert('Failed to delete holiday', 'error');
+        }
+      } catch (error) {
+        console.error('Error deleting holiday:', error);
+        showAlert('Error deleting holiday', 'error');
+      }
+    }
+    
+    function showAlert(message, type) {
+      const alertDiv = document.getElementById('alertMessage');
+      alertDiv.textContent = message;
+      alertDiv.className = `alert alert-${type} show`;
+      
+      setTimeout(() => {
+        alertDiv.classList.remove('show');
+      }, 5000);
+    }
+    
+    function logout() {
+      sessionStorage.clear();
+      window.location.href = '/html/login.html';
+    }
+    
+    function toggleSection(header) {
+      event.stopPropagation();
+      const section = header.closest('.sidebar-section');
+      if (section.classList.contains('no-collapse')) return;
+      
+      section.classList.toggle('collapsed');
+      
+      // Save state to sessionStorage
+      const sectionName = header.querySelector('span').textContent.trim();
+      const isCollapsed = section.classList.contains('collapsed');
+      sessionStorage.setItem(`sidebar_${sectionName}`, isCollapsed ? 'collapsed' : 'expanded');
+    }
+    
+    function handleNavClick(event, element) {
+      const href = element.getAttribute('href');
+      if (href && href !== '#') {
+        sessionStorage.setItem('activeNavItem', href);
+      }
+      return true;
+    }
+    
+    function restoreSidebarState() {
+      document.querySelectorAll('.sidebar-section').forEach(section => {
+        const header = section.querySelector('h3');
+        const sectionName = header.querySelector('span').textContent.trim();
+        const state = sessionStorage.getItem(`sidebar_${sectionName}`);
+        if (state === 'collapsed') {
+          section.classList.add('collapsed');
+        }
+      });
+    }
+    
+    function showAIHelp() {
+      const modal = document.createElement('div');
+      modal.id = 'aiHelpModal';
+      modal.className = 'modal';
+      modal.innerHTML = `
+        <div class="modal-content" style="max-width: 600px;">
+          <div class="modal-header">
+            <h3>AI Help Assistant</h3>
+            <span class="close" onclick="this.closest('.modal').classList.remove('show')">&times;</span>
+          </div>
+          <div style="padding: 20px;">
+            <div style="margin-bottom: 20px;">
+              <p style="color: #666; margin-bottom: 15px;">Ask me anything about the HR system configuration and management.</p>
+              <textarea id="aiHelpQuestion" placeholder="Type your question here..." style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; min-height: 100px; font-family: inherit; resize: vertical;"></textarea>
+            </div>
+            <div id="aiHelpResponse" style="background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 15px; min-height: 100px; display: none;">
+              <p style="color: #333;"></p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button class="btn btn-primary" onclick="askAIHelp()">Ask Question</button>
+              <button class="btn btn-secondary" onclick="document.getElementById('aiHelpModal').classList.remove('show')">Close</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      modal.classList.add('show');
+    }
+    
+    function askAIHelp() {
+      const question = document.getElementById('aiHelpQuestion').value;
+      const responseDiv = document.getElementById('aiHelpResponse');
+      
+      if (!question.trim()) {
+        alert('Please enter a question');
+        return;
+      }
+      
+      responseDiv.style.display = 'block';
+      responseDiv.querySelector('p').textContent = 'Thinking...';
+      
+      setTimeout(() => {
+        const responses = {
+          'user': 'To manage users, go to User Management. You can create roles, assign permissions, and configure who can approve attendance and leave requests.',
+          'attendance': 'Attendance configuration allows you to enable/disable attendance features, set work schedules, configure overtime calculations, and set regions.',
+          'leave': 'Leave management lets you configure leave types, policies, approval workflows, and holiday calendars by region.',
+          'holiday': 'Holiday configuration is in the Leave Management section. You can add holidays by region and mark them as recurring.',
+          'default': 'I can help you with:\n- User and role management\n- Attendance configuration\n- Leave policies and workflows\n- Holiday management\n- System settings\n\nWhat would you like to know more about?'
+        };
+        
+        const lowerQuestion = question.toLowerCase();
+        let answer = responses.default;
+        
+        if (lowerQuestion.includes('user') || lowerQuestion.includes('role') || lowerQuestion.includes('permission')) {
+          answer = responses.user;
+        } else if (lowerQuestion.includes('attendance') || lowerQuestion.includes('time') || lowerQuestion.includes('check')) {
+          answer = responses.attendance;
+        } else if (lowerQuestion.includes('leave') && !lowerQuestion.includes('holiday')) {
+          answer = responses.leave;
+        } else if (lowerQuestion.includes('holiday')) {
+          answer = responses.holiday;
+        }
+        
+        responseDiv.querySelector('p').textContent = answer;
+      }, 1000);
+    }
+    
+    // Initialize on page load
+    init();
+    
+    // Restore sidebar state on page load
+    restoreSidebarState();
+  </script>
+  <style>
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+    }
+    .modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .modal-header h3 {
+      margin: 0;
+      color: #333;
+    }
+    .close {
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #999;
+    }
+    .close:hover {
+      color: #333;
+    }
+  </style>
+</body>
+</html>

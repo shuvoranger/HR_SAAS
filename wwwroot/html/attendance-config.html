@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Configuration - HR SAAS</title>
+  <link rel="stylesheet" href="/css/site.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 {
+      font-size: 24px;
+      font-weight: 600;
+    }
+    .nav-links {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+    .nav-link {
+      color: white;
+      text-decoration: none;
+      padding: 8px 15px;
+      border-radius: 6px;
+      transition: background 0.3s;
+    }
+    .nav-link:hover {
+      background: rgba(255,255,255,0.2);
+    }
+    .btn-logout {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 8px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.3s;
+    }
+    .btn-logout:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    .container {
+      display: flex;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0;
+      min-height: calc(100vh - 80px);
+    }
+    .sidebar {
+      width: 280px;
+      background: white;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+      padding: 20px 0;
+      position: sticky;
+      top: 0;
+      height: calc(100vh - 80px);
+      overflow-y: auto;
+    }
+    .sidebar-section {
+      margin-bottom: 15px;
+    }
+    .sidebar-section h3 {
+      color: #667eea;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 10px 20px;
+      margin-bottom: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      transition: background 0.2s;
+    }
+    .sidebar-section h3:hover {
+      background: #f8f9fa;
+    }
+    .sidebar-section h3 .collapse-icon {
+      font-size: 12px;
+      transition: transform 0.3s;
+      display: inline-block;
+    }
+    .sidebar-section.collapsed h3 .collapse-icon {
+      transform: rotate(-90deg);
+    }
+    .sidebar-section .nav-items-container {
+      overflow: hidden;
+      transition: max-height 0.3s ease-out, opacity 0.3s;
+      max-height: 1000px;
+      opacity: 1;
+    }
+    .sidebar-section.collapsed .nav-items-container {
+      max-height: 0;
+      opacity: 0;
+    }
+    .sidebar-section.no-collapse h3 {
+      cursor: default;
+    }
+    .sidebar-section.no-collapse h3:hover {
+      background: transparent;
+    }
+    .sidebar-section.no-collapse .collapse-icon {
+      display: none;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #333;
+      text-decoration: none;
+      transition: all 0.3s;
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover {
+      background: #f8f9fa;
+      border-left-color: #667eea;
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(102, 126, 234, 0.1) 0%, transparent 100%);
+      border-left-color: #667eea;
+      color: #667eea;
+      font-weight: 600;
+    }
+    .nav-item-icon {
+      width: 24px;
+      height: 24px;
+      margin-right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .main-content {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      }
+      .main-content {
+        padding: 20px;
+      }
+    }
+    .config-card {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    .config-card h2 {
+      color: #333;
+      margin-bottom: 25px;
+      font-size: 22px;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 10px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 500;
+      font-size: 14px;
+    }
+    .form-group input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+    .form-group input[type="time"],
+    .form-group input[type="number"],
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .checkbox-group label {
+      margin: 0;
+      cursor: pointer;
+    }
+    .help-text {
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 30px;
+    }
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+    .btn-secondary:hover {
+      background: #5a6268;
+    }
+    .alert {
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .alert.show {
+      display: block;
+    }
+    .section-divider {
+      margin: 30px 0;
+      border-top: 1px solid #e0e0e0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-content">
+      <h1>HR SAAS - Attendance Configuration</h1>
+      <div class="nav-links">
+        <a href="/html/admin-dashboard.html" class="nav-link">Dashboard</a>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="container">
+    <!-- Left Navigation Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-section no-collapse">
+        <h3>
+          <span>Dashboard</span>
+        </h3>
+        <div class="nav-items-container">
+          <a href="/html/admin-dashboard.html" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">📊</div>
+            <span>Dashboard</span>
+          </a>
+        </div>
+      </div>
+      
+      <div class="sidebar-section">
+        <h3 onclick="toggleSection(this)">
+          <span>Module Configuration</span>
+          <span class="collapse-icon">▼</span>
+        </h3>
+        <div class="nav-items-container">
+          <a href="/html/user-management.html" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">👥</div>
+            <span>User</span>
+          </a>
+          <a href="/html/attendance-config.html" class="nav-item active" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">⏰</div>
+            <span>Attendance</span>
+          </a>
+          <a href="/html/leave-config.html" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">📋</div>
+            <span>Leave</span>
+          </a>
+          <a href="#" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">🎯</div>
+            <span>KPI</span>
+          </a>
+          <a href="#" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">💰</div>
+            <span>Payroll</span>
+          </a>
+          <a href="#" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">📊</div>
+            <span>Reports & Analytics</span>
+          </a>
+        </div>
+      </div>
+      
+      <div class="sidebar-section">
+        <h3 onclick="toggleSection(this)">
+          <span>System Configuration</span>
+          <span class="collapse-icon">▼</span>
+        </h3>
+        <div class="nav-items-container">
+          <a href="#" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">🔒</div>
+            <span>Security Settings</span>
+          </a>
+          <a href="#" class="nav-item" onclick="handleNavClick(event, this)">
+            <div class="nav-item-icon">🌐</div>
+            <span>System Settings</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Main Content Area -->
+    <div class="main-content">
+      <div id="alertMessage" class="alert"></div>
+      
+      <div class="config-card">
+      <h2>Feature Settings</h2>
+      
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="attendanceEnabled" />
+          <label for="attendanceEnabled">Enable Attendance</label>
+        </div>
+        <div class="help-text">Allow employees to check in and check out</div>
+      </div>
+      
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="attendanceCorrectionEnabled" />
+          <label for="attendanceCorrectionEnabled">Enable Attendance Correction</label>
+        </div>
+        <div class="help-text">Allow employees to request corrections to their attendance records</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="region">Region</label>
+        <select id="region">
+          <option value="Bangladesh">Bangladesh</option>
+          <option value="Bhutan">Bhutan</option>
+          <option value="Germany">Germany</option>
+          <option value="Switzerland">Switzerland</option>
+        </select>
+        <div class="help-text">Select the region for attendance management</div>
+      </div>
+      
+      <div class="section-divider"></div>
+      
+      <h2 style="margin-top: 0;">Overtime Settings</h2>
+      
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="overtimeFromCorrectionEnabled" />
+          <label for="overtimeFromCorrectionEnabled">Calculate Overtime from Attendance Correction</label>
+        </div>
+        <div class="help-text">When enabled, overtime will be calculated when attendance corrections are approved</div>
+      </div>
+      
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="overtimeFromTimeOutEnabled" />
+          <label for="overtimeFromTimeOutEnabled">Calculate Overtime from Time Out</label>
+        </div>
+        <div class="help-text">When enabled, overtime will be automatically calculated when employees check out</div>
+      </div>
+      
+      <div class="section-divider"></div>
+      
+      <h2 style="margin-top: 0;">Work Schedule</h2>
+      
+      <div class="form-group">
+        <label for="workStartTime">Work Start Time</label>
+        <input type="time" id="workStartTime" />
+        <div class="help-text">Standard work start time</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="workEndTime">Work End Time</label>
+        <input type="time" id="workEndTime" />
+        <div class="help-text">Standard work end time</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="standardWorkHours">Standard Work Hours</label>
+        <input type="number" id="standardWorkHours" min="1" max="24" step="0.5" />
+        <div class="help-text">Standard number of work hours per day</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="overtimeThreshold">Overtime Threshold (hours)</label>
+        <input type="number" id="overtimeThreshold" min="1" max="24" step="0.5" />
+        <div class="help-text">Hours worked before overtime is calculated</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="lateToleranceMinutes">Late Tolerance (minutes)</label>
+        <input type="number" id="lateToleranceMinutes" min="0" max="120" />
+        <div class="help-text">Minutes after work start time before marking as late</div>
+      </div>
+      
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="saveConfiguration()">Save Configuration</button>
+        <button class="btn btn-secondary" onclick="resetToDefaults()">Reset to Defaults</button>
+      </div>
+    </div>
+    </div>
+  </div>
+  
+  <script>
+    function toggleSection(header) {
+      event.stopPropagation();
+      const section = header.closest('.sidebar-section');
+      if (section.classList.contains('no-collapse')) return;
+      
+      section.classList.toggle('collapsed');
+      
+      // Save state to sessionStorage
+      const sectionName = header.querySelector('span').textContent.trim();
+      const isCollapsed = section.classList.contains('collapsed');
+      sessionStorage.setItem(`sidebar_${sectionName}`, isCollapsed ? 'collapsed' : 'expanded');
+    }
+    
+    function handleNavClick(event, element) {
+      const href = element.getAttribute('href');
+      if (href && href !== '#') {
+        sessionStorage.setItem('activeNavItem', href);
+      }
+      return true;
+    }
+    
+    function restoreSidebarState() {
+      document.querySelectorAll('.sidebar-section').forEach(section => {
+        const header = section.querySelector('h3');
+        const sectionName = header.querySelector('span').textContent.trim();
+        const state = sessionStorage.getItem(`sidebar_${sectionName}`);
+        if (state === 'collapsed') {
+          section.classList.add('collapsed');
+        }
+      });
+    }
+    
+    // Restore sidebar state on page load
+    restoreSidebarState();
+    
+    function showAIHelp() {
+      const modal = document.createElement('div');
+      modal.id = 'aiHelpModal';
+      modal.className = 'modal';
+      modal.innerHTML = `
+        <div class="modal-content" style="max-width: 600px;">
+          <div class="modal-header">
+            <h3>AI Help Assistant</h3>
+            <span class="close" onclick="this.closest('.modal').classList.remove('show')">&times;</span>
+          </div>
+          <div style="padding: 20px;">
+            <div style="margin-bottom: 20px;">
+              <p style="color: #666; margin-bottom: 15px;">Ask me anything about the HR system configuration and management.</p>
+              <textarea id="aiHelpQuestion" placeholder="Type your question here..." style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; min-height: 100px; font-family: inherit; resize: vertical;"></textarea>
+            </div>
+            <div id="aiHelpResponse" style="background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 15px; min-height: 100px; display: none;">
+              <p style="color: #333;"></p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button class="btn btn-primary" onclick="askAIHelp()">Ask Question</button>
+              <button class="btn btn-secondary" onclick="document.getElementById('aiHelpModal').classList.remove('show')">Close</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      modal.classList.add('show');
+    }
+    
+    function askAIHelp() {
+      const question = document.getElementById('aiHelpQuestion').value;
+      const responseDiv = document.getElementById('aiHelpResponse');
+      
+      if (!question.trim()) {
+        alert('Please enter a question');
+        return;
+      }
+      
+      responseDiv.style.display = 'block';
+      responseDiv.querySelector('p').textContent = 'Thinking...';
+      
+      setTimeout(() => {
+        const responses = {
+          'user': 'To manage users, go to User Management. You can create roles, assign permissions, and configure who can approve attendance and leave requests.',
+          'attendance': 'Attendance configuration allows you to enable/disable attendance features, set work schedules, configure overtime calculations, and set regions.',
+          'leave': 'Leave management lets you configure leave types, policies, approval workflows, and holiday calendars by region.',
+          'holiday': 'Holiday configuration is in the Leave Management section. You can add holidays by region and mark them as recurring.',
+          'default': 'I can help you with:\n- User and role management\n- Attendance configuration\n- Leave policies and workflows\n- Holiday management\n- System settings\n\nWhat would you like to know more about?'
+        };
+        
+        const lowerQuestion = question.toLowerCase();
+        let answer = responses.default;
+        
+        if (lowerQuestion.includes('user') || lowerQuestion.includes('role') || lowerQuestion.includes('permission')) {
+          answer = responses.user;
+        } else if (lowerQuestion.includes('attendance') || lowerQuestion.includes('time') || lowerQuestion.includes('check')) {
+          answer = responses.attendance;
+        } else if (lowerQuestion.includes('leave') && !lowerQuestion.includes('holiday')) {
+          answer = responses.leave;
+        } else if (lowerQuestion.includes('holiday')) {
+          answer = responses.holiday;
+        }
+        
+        responseDiv.querySelector('p').textContent = answer;
+      }, 1000);
+    }
+  </script>
+  <style>
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+    }
+    .modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .modal-header h3 {
+      margin: 0;
+      color: #333;
+    }
+    .close {
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #999;
+    }
+    .close:hover {
+      color: #333;
+    }
+  </style>
+  <script>
+    // Check if user is logged in and is admin
+    if (!sessionStorage.getItem('loggedIn') || sessionStorage.getItem('role') !== 'admin') {
+      window.location.href = '/html/login.html';
+    }
+    
+    let currentConfig = null;
+    
+    // Load configuration on page load
+    async function loadConfiguration() {
+      try {
+        const response = await fetch('/api/attendance/config');
+        if (response.ok) {
+          currentConfig = await response.json();
+          populateForm(currentConfig);
+        } else {
+          showAlert('Failed to load configuration', 'error');
+        }
+      } catch (error) {
+        console.error('Error loading configuration:', error);
+        showAlert('Error loading configuration', 'error');
+      }
+    }
+    
+    function populateForm(config) {
+      document.getElementById('attendanceEnabled').checked = config.attendanceEnabled;
+      document.getElementById('attendanceCorrectionEnabled').checked = config.attendanceCorrectionEnabled;
+      document.getElementById('overtimeFromCorrectionEnabled').checked = config.overtimeFromCorrectionEnabled;
+      document.getElementById('overtimeFromTimeOutEnabled').checked = config.overtimeFromTimeOutEnabled;
+      
+      if (config.workStartTime) {
+        const startTime = new Date(config.workStartTime);
+        document.getElementById('workStartTime').value = 
+          `${String(startTime.getHours()).padStart(2, '0')}:${String(startTime.getMinutes()).padStart(2, '0')}`;
+      }
+      
+      if (config.workEndTime) {
+        const endTime = new Date(config.workEndTime);
+        document.getElementById('workEndTime').value = 
+          `${String(endTime.getHours()).padStart(2, '0')}:${String(endTime.getMinutes()).padStart(2, '0')}`;
+      }
+      
+      document.getElementById('standardWorkHours').value = config.standardWorkHours / 3600; // Convert seconds to hours
+      document.getElementById('overtimeThreshold').value = config.overtimeThreshold ? config.overtimeThreshold / 3600 : 8;
+      document.getElementById('lateToleranceMinutes').value = config.lateToleranceMinutes;
+      
+      if (config.region) {
+        document.getElementById('region').value = config.region;
+      }
+    }
+    
+    async function saveConfiguration() {
+      const workStartTime = document.getElementById('workStartTime').value;
+      const workEndTime = document.getElementById('workEndTime').value;
+      
+      const config = {
+        attendanceEnabled: document.getElementById('attendanceEnabled').checked,
+        attendanceCorrectionEnabled: document.getElementById('attendanceCorrectionEnabled').checked,
+        overtimeFromCorrectionEnabled: document.getElementById('overtimeFromCorrectionEnabled').checked,
+        overtimeFromTimeOutEnabled: document.getElementById('overtimeFromTimeOutEnabled').checked,
+        standardWorkHours: parseFloat(document.getElementById('standardWorkHours').value) * 3600, // Convert to seconds
+        overtimeThreshold: parseFloat(document.getElementById('overtimeThreshold').value) * 3600,
+        workStartTime: workStartTime ? new Date(`2000-01-01T${workStartTime}`).toISOString() : null,
+        workEndTime: workEndTime ? new Date(`2000-01-01T${workEndTime}`).toISOString() : null,
+        lateToleranceMinutes: parseInt(document.getElementById('lateToleranceMinutes').value) || 0,
+        region: document.getElementById('region').value || 'Bangladesh',
+        updatedBy: sessionStorage.getItem('username') || 'admin'
+      };
+      
+      try {
+        const response = await fetch('/api/attendance/config', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(config)
+        });
+        
+        if (response.ok) {
+          showAlert('Configuration saved successfully!', 'success');
+          currentConfig = await response.json();
+        } else {
+          const error = await response.json();
+          showAlert(error.message || 'Failed to save configuration', 'error');
+        }
+      } catch (error) {
+        console.error('Error saving configuration:', error);
+        showAlert('Error saving configuration', 'error');
+      }
+    }
+    
+    async function resetToDefaults() {
+      if (!confirm('Are you sure you want to reset all settings to defaults?')) {
+        return;
+      }
+      
+      try {
+        const response = await fetch('/api/attendance/config/reset', {
+          method: 'POST'
+        });
+        
+        if (response.ok) {
+          currentConfig = await response.json();
+          populateForm(currentConfig);
+          showAlert('Configuration reset to defaults', 'success');
+        } else {
+          showAlert('Failed to reset configuration', 'error');
+        }
+      } catch (error) {
+        console.error('Error resetting configuration:', error);
+        showAlert('Error resetting configuration', 'error');
+      }
+    }
+    
+    function showAlert(message, type) {
+      const alertDiv = document.getElementById('alertMessage');
+      alertDiv.textContent = message;
+      alertDiv.className = `alert alert-${type} show`;
+      
+      setTimeout(() => {
+        alertDiv.classList.remove('show');
+      }, 5000);
+    }
+    
+    function logout() {
+      sessionStorage.clear();
+      window.location.href = '/html/login.html';
+    }
+    
+    // Load configuration when page loads
+    loadConfiguration();
+  </script>
+</body>
+</html>
